@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{INDUSTRY}} in {{CITY}}, AZ | {{BUSINESS_NAME}}</title>
+<style>
+  :root { --maxw: 1000px; --pad: 16px; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin:0; color:#111; background:#f8f9fb; }
+  header, main, footer { max-width: var(--maxw); margin: 0 auto; padding: 20px var(--pad); }
+  header { background:#fff; border-bottom:1px solid #e5e7eb; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand img { max-height:40px; }
+  .rating { font-size:12px; color:#555; }
+  .hero { padding: 20px var(--pad); background:#fff; border:1px solid #e5e7eb; border-radius:10px; margin-top:16px; }
+  .hero h1 { margin:0 0 8px; font-size:24px; }
+  .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .btn { display:inline-block; padding:10px 14px; border-radius:8px; border:1px solid #e5e7eb; text-decoration:none; background:#f9fafb; color:#111; }
+  .btn:hover { background:#f3f4f6; }
+  .grid { display:grid; grid-template-columns: 1fr; gap:12px; margin-top:16px; }
+  @media(min-width:900px){ .grid { grid-template-columns: 1fr 1fr; } }
+  .card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { padding:6px 10px; background:#eef2f7; border-radius:999px; font-size:12px; }
+  details { background:#fff; border:1px solid #e5e7eb; border-radius:8px; margin:10px 0; overflow:hidden; }
+  summary { cursor:pointer; padding:14px 16px; font-weight:600; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  details[open] summary { border-bottom:1px solid #e5e7eb; }
+  .answer { padding:12px 16px 14px; line-height:1.5; }
+  ul { margin:8px 0 10px 18px; }
+  .closing { font-style:italic; margin-top:8px; }
+  .sticky { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #e5e7eb; padding:10px var(--pad); display:flex; gap:10px; justify-content:center; }
+  form .row { display:flex; gap:10px; margin:8px 0; }
+  form input, form textarea { width:100%; padding:10px; border:1px solid #e5e7eb; border-radius:6px; }
+  form button { padding:10px 14px; border-radius:8px; border:1px solid #e5e7eb; background:#111; color:#fff; cursor:pointer; }
+  form button:hover { background:#333; }
+  footer { color:#6b7280; font-size:12px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="{{LOGO_URL}}" alt="{{BUSINESS_NAME}} logo" onerror="this.style.display='none'">
+      <div>
+        <div><strong>{{BUSINESS_NAME}}</strong></div>
+        <div class="rating">{{RATING}} ★ ({{RATING_COUNT}})</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>{{INDUSTRY}} in {{CITY}}, AZ</h1>
+      <div>{{ADDRESS}}</div>
+      <div class="btns">
+        <a class="btn" href="{{TEL_LINK}}">Call</a>
+        <a class="btn" href="{{SMS_LINK}}">Text</a>
+        <a class="btn" href="{{BOOK_LINK}}">Book online</a>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#6b7280;">Hours: {{HOURS_BADGE}}</div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Service Areas</h2>
+        <div class="chips" id="areas"></div>
+      </div>
+      <div class="card">
+        <h2>Request service</h2>
+        <form id="leadForm" action="#">
+          <div class="row"><input name="name" placeholder="Full name"></div>
+          <div class="row"><input name="phone" placeholder="Phone"></div>
+          <div class="row"><input name="email" placeholder="Email"></div>
+          <div class="row"><textarea name="msg" rows="4" placeholder="What do you need?"></textarea></div>
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <section style="margin-top:16px;">
+      <h2>Frequently Asked Questions</h2>
+      <div id="faqs"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <h2>Ready to schedule?</h2>
+      <div class="btns">
+        <a class="btn" href="{{TEL_LINK}}">Call {{BUSINESS_PHONE_DIAL}}</a>
+        <a class="btn" href="{{BOOK_LINK}}">Book now</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky" id="stickyBar">
+    <a class="btn" href="{{TEL_LINK}}">Call</a>
+    <a class="btn" href="{{BOOK_LINK}}">Book</a>
+  </div>
+
+  <footer>
+    <div>{{BUSINESS_NAME}} • {{ADDRESS}} • <a href="{{BUSINESS_URL}}">{{BUSINESS_URL}}</a></div>
+  </footer>
+
+  <script type="application/json" id="faqs-data">{}</script>
+  <script>
+    (function() {
+      const TOKENS = {{TOKENS_JSON}};
+      function fill(s){ return s && s.replace(/\{\{([A-Z0-9_]+)\}\}/g, (_,k)=> TOKENS[k] ?? ""); }
+
+      // Service areas
+      const areas = (TOKENS.SERVICE_AREAS || "").split("|").filter(Boolean);
+      const areasEl = document.getElementById("areas");
+      areas.forEach(c => {
+        const el = document.createElement("div");
+        el.className = "chip";
+        el.textContent = c + ", AZ";
+        areasEl.appendChild(el);
+      });
+
+      // Lead form mailto
+      const form = document.getElementById("leadForm");
+      form.addEventListener("submit", function(e) {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const subject = encodeURIComponent("Service request from " + (TOKENS.CITY || "your area"));
+        const body = encodeURIComponent(
+          "Name: " + (fd.get("name")||"") + "\\n" +
+          "Phone: " + (fd.get("phone")||"") + "\\n" +
+          "Email: " + (fd.get("email")||"") + "\\n" +
+          "Message: " + (fd.get("msg")||"")
+        );
+        const mailto = "mailto:" + (TOKENS.BUSINESS_EMAIL || "leads@" + (TOKENS.BUSINESS_DOMAIN||"example.com")) + "?subject=" + subject + "&body=" + body;
+        window.location.href = mailto;
+      });
+
+      // Render FAQs
+      const data = JSON.parse(document.getElementById("faqs-data").textContent || "{}");
+      const out = document.getElementById("faqs");
+
+      function renderFaq(faq) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = faq.q;
+        const answer = document.createElement("div");
+        answer.className = "answer";
+        const p = document.createElement("p");
+        p.textContent = faq.intro;
+        const ul = document.createElement("ul");
+        (faq.bullets || []).forEach(b => {
+          const li = document.createElement("li"); li.textContent = b; ul.appendChild(li);
+        });
+        const closing = document.createElement("p");
+        closing.className = "closing";
+        closing.textContent = data.closing_line ? data.closing_line : "";
+        answer.appendChild(p); answer.appendChild(ul); answer.appendChild(closing);
+        details.appendChild(summary); details.appendChild(answer);
+        return details;
+      }
+
+      // categories -> sections -> faqs
+      if (data && Array.isArray(data.categories)) {
+        data.categories.forEach(cat => {
+          const h2 = document.createElement("h3");
+          h2.textContent = cat.name;
+          out.appendChild(h2);
+          (cat.sections || []).forEach(sec => {
+            const h3 = document.createElement("h4");
+            h3.textContent = sec.group;
+            out.appendChild(h3);
+            (sec.faqs || []).forEach(f => out.appendChild(renderFaq(f)));
+          });
+        });
+      }
+
+      // Apply token replacements to the document
+      document.title = fill(document.title);
+      document.querySelectorAll("body, body *").forEach(node => {
+        if (node.childNodes && node.childNodes.length === 1 && node.childNodes[0].nodeType === Node.TEXT_NODE) {
+          node.textContent = fill(node.textContent);
+        }
+        if (node instanceof HTMLAnchorElement) {
+          node.href = fill(node.getAttribute("href") || "");
+        }
+        if (node instanceof HTMLImageElement) {
+          node.src = fill(node.getAttribute("src") || "");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
